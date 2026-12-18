@@ -1,0 +1,13 @@
+# secrets: never commit certificates or env files
+device/certs/
+**/.env
+**/.env.local
+*.pem
+*.key
+*.crt
+
+# build output
+node_modules/
+.next/
+__pycache__/
+*.pyc
