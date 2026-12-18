@@ -1,0 +1,18 @@
+# Optional: run the simulator on a Raspberry Pi without Docker.
+# Copy to /etc/systemd/system/sensor.service, then:
+#   sudo systemctl daemon-reload && sudo systemctl enable --now sensor
+[Unit]
+Description=IoT sensor simulator
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+User=pi
+WorkingDirectory=/home/pi/iot-sensor-dashboard/device
+EnvironmentFile=/home/pi/iot-sensor-dashboard/device/.env
+ExecStart=/usr/bin/python3 -u simulator.py
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
