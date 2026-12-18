@@ -1,0 +1,37 @@
+# Local demo: one command runs the broker, three simulated sensors and the dashboard.
+#   docker compose up --build
+# Then open http://localhost:3000
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2
+    ports: ["1883:1883"]
+    volumes:
+      - ./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+    restart: unless-stopped
+
+  sensor-01:
+    build: ./device
+    environment: { DEVICE_ID: sensor-01, MODE: local, MQTT_HOST: mosquitto, INTERVAL_S: "2" }
+    depends_on: [mosquitto]
+    restart: unless-stopped
+
+  sensor-02:
+    build: ./device
+    environment: { DEVICE_ID: sensor-02, MODE: local, MQTT_HOST: mosquitto, INTERVAL_S: "2", SPIKE_CHANCE: "0.03" }
+    depends_on: [mosquitto]
+    restart: unless-stopped
+
+  sensor-03:
+    build: ./device
+    environment: { DEVICE_ID: sensor-03, MODE: local, MQTT_HOST: mosquitto, INTERVAL_S: "2" }
+    depends_on: [mosquitto]
+    restart: unless-stopped
+
+  dashboard:
+    build: ./dashboard
+    ports: ["3000:3000"]
+    environment:
+      DATA_SOURCE: local
+      MQTT_URL: mqtt://mosquitto:1883
+    depends_on: [mosquitto]
+    restart: unless-stopped
